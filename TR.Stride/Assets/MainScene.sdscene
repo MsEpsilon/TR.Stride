@@ -12,8 +12,49 @@ Hierarchy:
         - ref!! cdeaa5bf-6c96-4a88-90ad-f71f364f66d5
         - ref!! e27fda20-b6f9-4019-9968-c9b24b7f50db
         - ref!! 48ba5f73-01a5-48cb-963e-c198f6227281
-        - ref!! 9b2dfd34-b806-49bc-8dc7-25f759391414
+        - ref!! fc46e5af-9cd5-4a5e-9355-9cf296bfe194
+        - ref!! 131c3eeb-6be2-4933-ac73-9438c1221e6f
     Parts:
+        -   Entity:
+                Id: 131c3eeb-6be2-4933-ac73-9438c1221e6f
+                Name: Ocean
+                Components:
+                    aeb0f1cf021d89d2113f0f41276a08ee: !TransformComponent
+                        Id: 73d16f21-fcb7-4f53-a6fb-9a0850a1568c
+                        Position: {X: 0.0, Y: 0.0, Z: 0.0}
+                        Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
+                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+                        Children: {}
+                    e725e467d5635aa814a51d04496aaeaa: !TR.Stride.Ocean.OceanComponent,TR.Stride.Ocean
+                        Id: da2549ec-3642-4479-9af3-4de3adc2ce96
+                        WavesSettings:
+                            Local:
+                                Scale: 1.0
+                                WindSpeed: 0.5
+                                WindDirection: -29.81
+                                Fetch: 100000.0
+                                SpreadBlend: 1.0
+                                Swell: 0.2
+                                PeakEnhancement: 3.3
+                                ShortWavesFade: 0.01
+                            Swell:
+                                Scale: 0.0
+                                WindSpeed: 1.0
+                                WindDirection: 0.0
+                                Fetch: 300000.0
+                                SpreadBlend: 1.0
+                                Swell: 1.0
+                                PeakEnhancement: 3.3
+                                ShortWavesFade: 0.01
+                        AlwaysRecalculateInitials: true
+                        Material: !TR.Stride.Ocean.DefaultOceanMaterial,TR.Stride.Ocean
+                            SSSColor: {R: 0.1541919, G: 0.8857628, B: 0.990566, A: 1.0}
+                            FoamColor: {R: 1.0, G: 1.0, B: 1.0, A: 1.0}
+                            ContactFoam: 1.0
+                            FoamTexture: 14d96665-4850-4a11-8fe7-2478998bd73b:FoamTexture
+                            Color: {R: 0.03457636, G: 0.1229746, B: 0.1981132}
+                            Sun: null
+                        Mesh: !TR.Stride.Ocean.DefaultOceanMesh,TR.Stride.Ocean {}
         -   Entity:
                 Id: 26cdafcf-427b-454b-bb17-00ace7b05a42
                 Name: Camera
@@ -91,48 +132,6 @@ Hierarchy:
                                 BiasParameters: {}
                             Atmosphere: ref!! 534e54d1-cf9c-4a87-89ba-e5d71ba26343
                         Intensity: 20.0
-        -   Entity:
-                Id: 9b2dfd34-b806-49bc-8dc7-25f759391414
-                Name: Ocean
-                Components:
-                    519c2cd1f1f800da4c449c345a0fba8a: !TransformComponent
-                        Id: 895dd9d1-8421-4ba4-b473-d39a439a4375
-                        Position: {X: 0.0, Y: 0.0, Z: 0.0}
-                        Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
-                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
-                        Children: {}
-                    985aa7b0c54656baf3e6d03eb86b2942: !TR.Stride.Ocean.OceanComponent,TR.Stride.Ocean
-                        Id: aa8de90b-ef53-4767-9e01-6d4688424982
-                        WavesSettings:
-                            Local:
-                                Scale: 1.0
-                                WindSpeed: 0.5
-                                WindDirection: 60.0
-                                Fetch: 100000.0
-                                SpreadBlend: 1.0
-                                Swell: 0.2
-                                PeakEnhancement: 3.3
-                                ShortWavesFade: 0.01
-                            Swell:
-                                Scale: 0.0
-                                WindSpeed: 0.5
-                                WindDirection: 0.0
-                                Fetch: 300000.0
-                                SpreadBlend: 1.0
-                                Swell: 1.0
-                                PeakEnhancement: 3.3
-                                ShortWavesFade: 0.01
-                        AlwaysRecalculateInitials: true
-                        Material: !TR.Stride.Ocean.DefaultOceanMaterial,TR.Stride.Ocean
-                            LodScale: 6.0
-                            SSSColor: {R: 0.1541919, G: 0.8857628, B: 0.990566, A: 1.0}
-                            FoamColor: {R: 1.0, G: 1.0, B: 1.0, A: 1.0}
-                            ContactFoam: 1.0
-                            FoamTexture: 14d96665-4850-4a11-8fe7-2478998bd73b:FoamTexture
-                            Roughness: 0.3082
-                            Color: {R: 0.03457636, G: 0.1229746, B: 0.1981132}
-                            Sun: ref!! 1b0ce0b4-87f4-4f93-bb66-24a5a4f12eaa
-                        Mesh: !TR.Stride.Ocean.DefaultOceanMesh,TR.Stride.Ocean {}
         -   Folder: Atmosphere
             Entity:
                 Id: b94a7908-f7d7-48ac-9516-20bf3bc9b730
@@ -166,14 +165,14 @@ Hierarchy:
                         AbsorptionDensity1LinearTerm: -0.06666667
                         RayleighScaleHeight: 8.0
                         MieScaleHeight: 1.2
-                        GroundAlbedo: {R: 0.1125, G: 0.1125, B: 0.1125}
+                        GroundAlbedo: {R: 0.20625, G: 0.1959375, B: 0.1959375}
                         SunLuminanceFactor: 20.0
                         RenderSunDisk: true
                         AerialPerspectiveDistanceScale: 100.0
                         StrideToAtmosphereUnitScale: 0.001
                         MultipleScatteringFactor: 1.0
                         AtmosphereScatteringVolumeKmPerSlice: 0.25
-                        EnableClouds: false
+                        EnableClouds: true
                         CloudScale: 0.0001
                         CloudSpeed: 0.01
                         Cloudiness: 0.8
@@ -209,3 +208,13 @@ Hierarchy:
                         Heightmap: e5255d8a-ac11-4ac0-9db2-1e5d45a47f96:Terrain/Terrain_Heightmap
                         Size: 1024.0
                         CastShadows: true
+        -   Entity:
+                Id: fc46e5af-9cd5-4a5e-9355-9cf296bfe194
+                Name: Entity
+                Components:
+                    3a7843cc3f0ae0ebc7e85757e2dedd77: !TransformComponent
+                        Id: 5fba243f-4f8f-4130-95e3-26f83b871f06
+                        Position: {X: -5.6518297, Y: 0.0, Z: -2.377492}
+                        Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
+                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+                        Children: {}

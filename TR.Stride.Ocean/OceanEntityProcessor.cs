@@ -22,6 +22,7 @@ namespace TR.Stride.Ocean
         private ComputeEffectShader _timeDependantSpectrumShader;
         private ComputeEffectShader _fillResultTexturesShader;
         private ComputeEffectShader _generateMipsShader;
+        private readonly List<KeyValuePair<OceanComponent, OceanRenderData>> _componentDataSnapshot = new();
 
         public VisibilityGroup VisibilityGroup { get; set; }
 
@@ -67,13 +68,16 @@ namespace TR.Stride.Ocean
                 _fastFourierTransformShaders = new FastFourierTransformShaders(context);
             }
 
-            Dispatcher.ForEach(ComponentDatas, (pair) =>
+            _componentDataSnapshot.Clear();
+            _componentDataSnapshot.AddRange(ComponentDatas);
+
+            Dispatcher.ForEach(_componentDataSnapshot, (self: this, context, graphicsDevice, camera, time, deltaTime), static (state, pair) =>
             {
                 var component = pair.Key;
                 var data = pair.Value;
                 var entity = component.Entity;
 
-                var renderDrawContext = context.GetThreadContext();
+                var renderDrawContext = state.context.GetThreadContext();
                 var commandList = renderDrawContext.CommandList;
 
                 // Update shader parameters for wave settings
@@ -102,7 +106,7 @@ namespace TR.Stride.Ocean
                         }
                     }
 
-                    data.GaussianNoise = Texture.New2D(graphicsDevice, data.Size, data.Size, PixelFormat.R32G32_Float, noise, TextureFlags.ShaderResource | TextureFlags.UnorderedAccess);
+                    data.GaussianNoise = Texture.New2D(state.graphicsDevice, data.Size, data.Size, PixelFormat.R32G32_Float, noise, TextureFlags.ShaderResource | TextureFlags.UnorderedAccess);
 
                     static float NormalRandom(Random rng)
                     {
@@ -110,13 +114,13 @@ namespace TR.Stride.Ocean
                     }
 
                     data.FFT?.Dispose();
-                    data.FFT = new FastFourierTransform(renderDrawContext, data.Size, _fastFourierTransformShaders);
+                    data.FFT = new FastFourierTransform(renderDrawContext, data.Size, state.self._fastFourierTransformShaders);
 
                     data.Cascades = new WavesCascade[]
                     {
-                        new WavesCascade(graphicsDevice, data.Size, data.FFT, data.GaussianNoise),
-                        new WavesCascade(graphicsDevice, data.Size, data.FFT, data.GaussianNoise),
-                        new WavesCascade(graphicsDevice, data.Size, data.FFT, data.GaussianNoise)
+                        new WavesCascade(state.graphicsDevice, data.Size, data.FFT, data.GaussianNoise),
+                        new WavesCascade(state.graphicsDevice, data.Size, data.FFT, data.GaussianNoise),
+                        new WavesCascade(state.graphicsDevice, data.Size, data.FFT, data.GaussianNoise)
                     };
 
                     calculateInitials = true;
@@ -128,15 +132,15 @@ namespace TR.Stride.Ocean
                     float boundary1 = 2 * MathF.PI / component.LengthScale1 * 6f;
                     float boundary2 = 2 * MathF.PI / component.LengthScale2 * 6f;
 
-                    data.Cascades[0].CalculateInitials(renderDrawContext, _calculateInitialSpectrumShader, _calculateConjugatedSpectrumShader, component.WavesSettings, component.LengthScale0, 0.0001f, boundary1);
-                    data.Cascades[1].CalculateInitials(renderDrawContext, _calculateInitialSpectrumShader, _calculateConjugatedSpectrumShader, component.WavesSettings, component.LengthScale1, boundary1, boundary2);
-                    data.Cascades[2].CalculateInitials(renderDrawContext, _calculateInitialSpectrumShader, _calculateConjugatedSpectrumShader, component.WavesSettings, component.LengthScale2, boundary2, 9999);
+                    data.Cascades[0].CalculateInitials(renderDrawContext, state.self._calculateInitialSpectrumShader, state.self._calculateConjugatedSpectrumShader, component.WavesSettings, component.LengthScale0, 0.0001f, boundary1);
+                    data.Cascades[1].CalculateInitials(renderDrawContext, state.self._calculateInitialSpectrumShader, state.self._calculateConjugatedSpectrumShader, component.WavesSettings, component.LengthScale1, boundary1, boundary2);
+                    data.Cascades[2].CalculateInitials(renderDrawContext, state.self._calculateInitialSpectrumShader, state.self._calculateConjugatedSpectrumShader, component.WavesSettings, component.LengthScale2, boundary2, 9999);
                 }
 
                 // Update time dependant waves
                 foreach (var cascade in data.Cascades)
                 {
-                    cascade.CalculateWavesAtTime(renderDrawContext, _timeDependantSpectrumShader, _fillResultTexturesShader, _generateMipsShader, time, deltaTime);
+                    cascade.CalculateWavesAtTime(renderDrawContext, state.self._timeDependantSpectrumShader, state.self._fillResultTexturesShader, state.self._generateMipsShader, state.time, state.deltaTime);
                 }
 
                 // Read back wave data
@@ -167,9 +171,9 @@ namespace TR.Stride.Ocean
                     }
                     else
                     {
-                        var materialLod0 = data.Material.CreateMaterial(graphicsDevice, 0);
-                        var materialLod1 = data.Material.CreateMaterial(graphicsDevice, 1);
-                        var materialLod2 = data.Material.CreateMaterial(graphicsDevice, 2);
+                        var materialLod0 = data.Material.CreateMaterial(state.graphicsDevice, 0);
+                        var materialLod1 = data.Material.CreateMaterial(state.graphicsDevice, 1);
+                        var materialLod2 = data.Material.CreateMaterial(state.graphicsDevice, 2);
 
                         if (materialLod0 == null || materialLod1 == null || materialLod2 == null)
                             data.Materials = null;
@@ -207,8 +211,8 @@ namespace TR.Stride.Ocean
                     return;
 
                 // Update mesh and materials
-                data.Material.UpdateMaterials(graphicsDevice, component, data.Materials, data.Cascades);
-                data.Mesh.Update(graphicsDevice, camera);
+                data.Material.UpdateMaterials(state.graphicsDevice, component, data.Materials, data.Cascades);
+                data.Mesh.Update(state.graphicsDevice, state.camera);
             });
         }
     }

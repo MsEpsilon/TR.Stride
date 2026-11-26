@@ -1,5 +1,4 @@
 ﻿using Stride.Core.Annotations;
-using Stride.Core.Collections;
 using Stride.Core.Diagnostics;
 using Stride.Core.Mathematics;
 using Stride.Core.Threading;
@@ -22,7 +21,8 @@ namespace TR.Stride.Terrain
 
         public VisibilityGroup VisibilityGroup { get; set; }
 
-        private FastList<TerrainVegetationPage> _activesPages = new FastList<TerrainVegetationPage>();
+        private readonly List<KeyValuePair<TerrainVegetationComponent, TerrainVegetationRenderData>> _componentDataSnapshot = new();
+        private List<TerrainVegetationPage> _activesPages = new List<TerrainVegetationPage>();
 
         public TerrainVegetationProcessor()
             : base(typeof(ModelComponent), typeof(InstancingComponent))
@@ -53,12 +53,15 @@ namespace TR.Stride.Terrain
             if (camera == null)
                 return;
 
-            Dispatcher.ForEach(ComponentDatas, (pair) =>
+            _componentDataSnapshot.Clear();
+            _componentDataSnapshot.AddRange(ComponentDatas);
+
+            Dispatcher.ForEach(_componentDataSnapshot, (self: this, camera), static (state, pair) =>
             {
                 var component = pair.Key;
                 var renderData = pair.Value;
 
-                ProcessComponent(component, renderData, camera);
+                state.self.ProcessComponent(component, renderData, state.camera);
             });
         }
 
@@ -76,7 +79,7 @@ namespace TR.Stride.Terrain
             UpdatePages(component.Terrain, component, renderData);
             CollectVisiblePages(renderData, component, camera);
 
-            instancingUserArray.UpdateWorldMatrices(renderData.TransformData.Items, renderData.TransformData.Count);
+            instancingUserArray.UpdateWorldMatrices(renderData.TransformData.ToArray(), renderData.TransformData.Count);
         }
 
         /// <summary>
@@ -254,7 +257,7 @@ namespace TR.Stride.Terrain
 
     public class TerrainVegetationRenderData : IDisposable
     {
-        public FastList<Matrix> TransformData { get; set; } = new FastList<Matrix>();
+        public List<Matrix> TransformData { get; set; } = new List<Matrix>();
         public TerrainVegetationPage[] Pages { get; set; }
 
         public Texture Mask { get; set; }
@@ -270,7 +273,7 @@ namespace TR.Stride.Terrain
     public class TerrainVegetationPage
     {
         public Vector3 WorldPosition;
-        public FastList<Matrix> Instances = new FastList<Matrix>();
+        public List<Matrix> Instances = new List<Matrix>();
 
         public override string ToString()
              => WorldPosition.ToString();
