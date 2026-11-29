@@ -97,10 +97,13 @@ namespace TR.Stride.Terrain
         {
             var tessellationX = heightmap.Size.X;
             var tessellationY = heightmap.Size.Y;
-            var columnCount = (tessellationX + 1);
-            var rowCount = (tessellationY + 1);
-            var vertices = new VertexPositionNormalTangentTexture[columnCount * rowCount];
-            var indices = new int[tessellationX * tessellationY * 6];
+            if (tessellationX <= 0 || tessellationY <= 0)
+                throw new ArgumentException($"Heightmap dimensions must be positive, but were {tessellationX}x{tessellationY}.", nameof(heightmap));
+
+            var columnCount = checked(tessellationX + 1);
+            var rowCount = checked(tessellationY + 1);
+            var vertices = new VertexPositionNormalTangentTexture[checked(columnCount * rowCount)];
+            var indices = new int[checked(tessellationX * tessellationY * 6)];
             var deltaX = size / tessellationX;
             var deltaY = size / tessellationY;
 

@@ -16,4 +16,7 @@
     <ProjectReference Include="..\TR.Stride.Gameplay\TR.Stride.Gameplay.csproj" />
     <ProjectReference Include="..\TR.Stride\TR.Stride.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <StridePackageUpgradeRecord Include="Stride" Version="4.5.7-dev" />
+  </ItemGroup>
 </Project>
